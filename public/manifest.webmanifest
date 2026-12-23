@@ -1,0 +1,16 @@
+{
+    "name": "MTB CURRENCY",
+    "short_name": "MTB Currency",
+    "description": "Convertisseur de devises pour le franc CFA BCEAO (XOF)",
+    "lang": "fr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#090D12",
+    "theme_color": "#090D12",
+    "icons": [
+        { "src": "assets/images/favicon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "assets/images/favicon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "assets/images/favicon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

@@ -1,0 +1,28 @@
+# Environnement
+.env
+.env.local
+
+# Dépendances
+/vendor/
+/node_modules/
+
+# Cache et logs
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Système
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+
+# IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+# Notes personnelles
+/mtb-currency.txt

@@ -1,0 +1,15 @@
+# ============================================================
+# MTB CURRENCY — Seul le dossier public/ est accessible par le Web
+# ============================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ %{REQUEST_URI}public/ [R=302,L]
+    RewriteRule !^public(/|$) - [F,L]
+</IfModule>
+
+# Sans mod_rewrite, tout est refusé (public/.htaccess rétablit l'accès à public/)
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

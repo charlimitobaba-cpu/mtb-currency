@@ -1,0 +1,620 @@
+/* ============================================================
+   MTB CURRENCY — Motion design
+   Animations discrètes, professionnelles, fluides.
+   Respecte prefers-reduced-motion (bloc final).
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. KEYFRAMES — définitions
+   ------------------------------------------------------------ */
+
+/* Apparition progressive des sections */
+@keyframes sectionFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Flottement de l'orbe */
+@keyframes orbFloat {
+    0%   { transform: translateY(0) rotate(0deg); }
+    50%  { transform: translateY(-10px) rotate(1.2deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* Variation douce du halo lumineux */
+@keyframes orbHaloPulse {
+    0%, 100% {
+        opacity: 0.85;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+/* Rotation lente des orbites (groupes .orb-orbit du SVG) */
+@keyframes orbOrbitSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* Pulsation douce du point « live » */
+@keyframes statusPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(200, 255, 85, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(200, 255, 85, 0);
+    }
+}
+
+/* Rotation du bouton d'inversion au clic */
+@keyframes swapRotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(180deg); }
+}
+
+/* Chargement des données */
+@keyframes loadingPulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+}
+
+/* Apparition des notifications (toasts) */
+@keyframes toastEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes toastExit {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+    }
+}
+
+/* Rotation du loader (bouton actualiser, etc.) */
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* Apparition du menu de devises */
+@keyframes menuEnter {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -48%) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes backdropEnter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Dessin progressif de la courbe SVG */
+@keyframes drawLine {
+    from { stroke-dashoffset: var(--line-length, 2000); }
+    to   { stroke-dashoffset: 0; }
+}
+
+/* Apparition du dégradé sous la courbe */
+@keyframes fadeArea {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Petite pulsation du montant quand la conversion se met à jour */
+@keyframes resultPulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.015); }
+    100% { transform: scale(1); }
+}
+
+/* Transition douce du changement de thème (appliquée globalement via body) */
+@keyframes themeFlash {
+    from { opacity: 0.88; }
+    to   { opacity: 1; }
+}
+
+/* Apparition d'une nouvelle ligne d'activité */
+@keyframes activityEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ------------------------------------------------------------
+   2. SECTIONS — apparition progressive au défilement
+   ------------------------------------------------------------ */
+
+/* Chaque section porte la classe .reveal ajoutée par app.js ;
+   l'animation est déclenchée par l'ajout de .is-visible via IntersectionObserver. */
+.reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+        opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Délai en cascade pour les cartes de watchlist */
+.reveal.is-visible .watchlist-card {
+    animation: sectionFadeIn 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.reveal.is-visible .watchlist-card:nth-child(1) { animation-delay: 60ms; }
+.reveal.is-visible .watchlist-card:nth-child(2) { animation-delay: 140ms; }
+.reveal.is-visible .watchlist-card:nth-child(3) { animation-delay: 220ms; }
+.reveal.is-visible .watchlist-card:nth-child(4) { animation-delay: 300ms; }
+.reveal.is-visible .watchlist-card:nth-child(5) { animation-delay: 380ms; }
+.reveal.is-visible .watchlist-card:nth-child(6) { animation-delay: 460ms; }
+
+/* ------------------------------------------------------------
+   3. ORBE — flottement et halo
+   ------------------------------------------------------------ */
+
+.orb-sphere {
+    animation: orbFloat 8s ease-in-out infinite;
+}
+
+.orb-halo {
+    animation: orbHaloPulse 6s ease-in-out infinite;
+}
+
+/* Orbites animées */
+.orb-orbit {
+    transform-origin: 200px 200px;
+    animation: orbOrbitSpin 40s linear infinite;
+}
+.orb-orbit--slow {
+    animation-duration: 70s;
+    animation-direction: reverse;
+}
+
+/* ------------------------------------------------------------
+   4. INDICATEUR DE DISPONIBILITÉ — pulsation « live »
+   ------------------------------------------------------------ */
+
+.data-status[data-state="live"] .data-status-dot {
+    animation: statusPulse 2.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------
+   5. BOUTON D'INVERSION — rotation au clic
+   ------------------------------------------------------------ */
+
+/* La rotation au survol est déjà gérée dans style.css ;
+   ici on ajoute l'effet au clic (classe .is-spinning ajoutée par app.js). */
+.swap-btn.is-spinning {
+    animation: swapRotate 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ------------------------------------------------------------
+   6. CARTES — transitions au survol
+   ------------------------------------------------------------ */
+
+.card {
+    transition:
+        border-color 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        box-shadow 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.converter-card:hover {
+    border-color: rgba(200, 255, 85, 0.18);
+}
+
+.watchlist-card {
+    transition:
+        border-color 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        box-shadow 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ------------------------------------------------------------
+   7. BOUTONS — animation au survol et à l'appui
+   ------------------------------------------------------------ */
+
+.btn {
+    transition:
+        transform 150ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        background-color 150ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        border-color 150ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        box-shadow 150ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Icône du bouton Actualiser en rotation pendant le chargement */
+.btn.is-loading svg {
+    animation: spin 900ms linear infinite;
+}
+
+/* ------------------------------------------------
+   8. CHAMPS DE MONTANT — feedback discret
+   ------------------------------------------------------------ */
+
+.amount-input {
+    transition: color 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Pulse léger du panneau de résultat quand la valeur change */
+.result-panel.is-updated {
+    animation: resultPulse 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ------------------------------------------------
+   9. GRAPHIQUE SVG — dessin de la courbe
+   ------------------------------------------------------------ */
+
+/* app.js ajoute .is-drawing au graphique quand les données changent (pas au
+   redimensionnement) et définit --line-length à la longueur du tracé. */
+.market-chart.is-drawing .chart-line {
+    stroke-dasharray: var(--line-length, 2000);
+    stroke-dashoffset: var(--line-length, 2000);
+    animation: drawLine 1200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.market-chart.is-drawing .chart-area {
+    opacity: 0;
+    animation: fadeArea 900ms cubic-bezier(0.4, 0, 0.2, 1) 400ms forwards;
+}
+
+/* Points du graphique — apparition après la ligne */
+.market-chart.is-drawing .chart-point {
+    opacity: 0;
+    animation: fadeArea 400ms ease-out 900ms forwards;
+}
+
+/* ------------------------------------------------
+   10. TRANSITION DU CHANGEMENT DE THÈME
+   ------------------------------------------------------------ */
+
+/* Le changement de thème est appliqué sur <html data-theme> ;
+   body et les cartes héritent des variables CSS et transitionnent
+   naturellement via leurs transitions existantes.
+   On ajoute un léger flash d'opacité pour adoucir le changement. */
+html.is-switching-theme body {
+    animation: themeFlash 260ms ease-out;
+}
+
+/* Accélérer les transitions de couleur des surfaces majeures */
+html.is-switching-theme .card,
+html.is-switching-theme .converter-row,
+html.is-switching-theme .result-panel,
+html.is-switching-theme .site-header,
+html.is-switching-theme .site-footer,
+html.is-switching-theme .currency-menu,
+html.is-switching-theme .watchlist-card,
+html.is-switching-theme .toast {
+    transition:
+        background-color 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        border-color 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        color 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ------------------------------------------------
+   11. NOTIFICATIONS (toasts)
+   ------------------------------------------------------------ */
+
+.toast {
+    animation: toastEnter 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.toast.is-leaving {
+    animation: toastExit 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ------------------------------------------------
+   12. ÉTATS DE CHARGEMENT
+   ------------------------------------------------------------ */
+
+/* Bouton en état de chargement */
+.btn.is-loading {
+    pointer-events: none;
+    position: relative;
+    color: transparent;
+}
+
+.btn.is-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    margin: -8px 0 0 -8px;
+    animation: spin 800ms linear infinite;
+    color: var(--color-accent-ink);
+}
+
+.btn-secondary.is-loading::after {
+    color: var(--color-text);
+}
+
+/* Pendant l'actualisation des taux, indicateur en pulsation */
+.data-status[data-state="loading"] .data-status-dot {
+    animation: loadingPulse 1.2s ease-in-out infinite;
+    background: var(--color-text-muted);
+}
+
+/* ------------------------------------------------
+   13. MENU DE DEVISES — apparition
+   ------------------------------------------------------------ */
+
+.currency-menu:not([hidden]) {
+    animation: menuEnter 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.currency-menu-backdrop:not([hidden]) {
+    animation: backdropEnter 200ms ease-out both;
+}
+
+/* Transition des items au survol */
+.currency-menu-item {
+    transition: background-color 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ------------------------------------------------
+   14. ACTIVITÉ RÉCENTE — apparition des nouvelles lignes
+   ------------------------------------------------------------ */
+
+.activity-item.is-new {
+    animation: activityEnter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ------------------------------------------------
+   15. NAVIGATION — indicateur de lien actif
+   ------------------------------------------------------------ */
+
+/* La barre sous le lien actif est déjà stylée en style.css ;
+   ici on renforce la transition quand le lien devient actif au scroll. */
+.nav-link::after {
+    transition: transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ------------------------------------------------
+   16. ENTRÉE EN SCÈNE DE L'ACCUEIL
+   ------------------------------------------------------------ */
+
+@keyframes lineRise {
+    from { transform: translateY(110%); }
+    to   { transform: none; }
+}
+
+@keyframes softRise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes globeEnter {
+    from { opacity: 0; transform: scale(0.86); }
+    to   { opacity: 1; transform: none; }
+}
+
+.hero-line > span { animation: lineRise 900ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+.hero-line + .hero-line > span { animation-delay: 230ms; }
+.hero-eyebrow { animation: softRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-description { animation: softRise 800ms cubic-bezier(0.16, 1, 0.3, 1) 420ms both; }
+.orb { animation: globeEnter 1200ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+
+/* Progression de la lecture, sous l'en-tête */
+@supports (animation-timeline: scroll()) {
+    @keyframes readingProgress {
+        from { transform: scaleX(0); }
+        to   { transform: scaleX(1); }
+    }
+    .site-header::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: -1px;
+        left: 0;
+        height: 2px;
+        background: var(--color-accent);
+        transform-origin: left;
+        animation: readingProgress linear both;
+        animation-timeline: scroll(root);
+    }
+}
+
+/* ------------------------------------------------
+   17. CONVERSION — chiffres et panneau de résultat
+   ------------------------------------------------------------ */
+
+@keyframes digitRoll {
+    from { opacity: 0; transform: translateY(55%); filter: blur(3px); }
+    to   { opacity: 1; transform: none; filter: none; }
+}
+
+.digits > .is-rolling {
+    animation: digitRoll 380ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 22ms) both;
+}
+
+/* Reflet qui traverse le panneau quand le résultat change */
+@keyframes sweep {
+    from { transform: translateX(-120%) skewX(-18deg); }
+    to   { transform: translateX(320%) skewX(-18deg); }
+}
+
+.result-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+}
+
+.result-panel.is-updated::after {
+    animation: sweep 900ms cubic-bezier(0.4, 0, 0.2, 1) 120ms;
+}
+
+/* ------------------------------------------------
+   18. CARTES — lueur qui suit le curseur
+   ------------------------------------------------------------ */
+
+@media (hover: hover) {
+    .card,
+    .watchlist-card { position: relative; }
+
+    .card::before,
+    .watchlist-card::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        bottom: -1px;
+        left: -1px;
+        padding: 1px;
+        border-radius: inherit;
+        background: radial-gradient(280px circle at var(--glow-x, 50%) var(--glow-y, 0), var(--color-accent), transparent 70%);
+        /* Seul le liseré d'un pixel reste visible */
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        opacity: 0;
+        transition: opacity 300ms ease;
+        pointer-events: none;
+    }
+
+    .card:hover::before,
+    .watchlist-card:hover::before { opacity: 0.75; }
+}
+
+/* ------------------------------------------------
+   19. GRAPHIQUE — dernier relevé
+   ------------------------------------------------------------ */
+
+@keyframes pointPulse {
+    0%        { transform: scale(1); opacity: 0.5; }
+    70%, 100% { transform: scale(4); opacity: 0; }
+}
+
+.chart-pulse {
+    fill: var(--color-accent);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pointPulse 2.6s ease-out 1300ms infinite backwards;
+}
+.is-inspecting .chart-pulse { visibility: hidden; }
+
+/* Mini-courbes : tracé de gauche à droite */
+@keyframes sparkReveal {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+}
+.spark svg {
+    animation: sparkReveal 1100ms cubic-bezier(0.4, 0, 0.2, 1) 200ms backwards;
+}
+
+/* ------------------------------------------------
+   20. THÈME — propagation depuis le bouton
+   ------------------------------------------------------------ */
+
+html.is-revealing-theme::view-transition-old(root),
+html.is-revealing-theme::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+/* Les couleurs changent d'un coup dans l'image révélée */
+html.is-revealing-theme *,
+html.is-revealing-theme *::before,
+html.is-revealing-theme *::after { transition: none !important; }
+
+/* ------------------------------------------------
+   21. RESPECT DE prefers-reduced-motion
+   ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+    /* Désactiver toutes les animations et transitions décoratives.
+       On conserve les changements d'état (couleurs, opacités) instantanés. */
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* Neutraliser explicitement les animations qui pourraient
+       laisser un état final incohérent sans mouvement. */
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .market-chart .chart-line {
+        stroke-dasharray: none !important;
+        stroke-dashoffset: 0 !important;
+    }
+
+    .market-chart .chart-area,
+    .market-chart .chart-point {
+        opacity: 1 !important;
+    }
+
+    .orb-sphere,
+    .orb-halo,
+    .orb-orbit {
+        animation: none !important;
+    }
+
+    .data-status[data-state="live"] .data-status-dot {
+        animation: none !important;
+        box-shadow: 0 0 0 3px rgba(200, 255, 85, 0.35);
+    }
+
+    .swap-btn.is-spinning {
+        animation: none !important;
+    }
+
+    .result-panel.is-updated,
+    .result-panel::after,
+    .chart-pulse {
+        animation: none !important;
+    }
+    .chart-pulse { visibility: hidden; }
+}

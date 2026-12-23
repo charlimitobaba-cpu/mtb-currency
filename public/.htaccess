@@ -1,0 +1,74 @@
+# ============================================================
+# MTB CURRENCY — Configuration Apache (racine web : public/)
+# ============================================================
+
+# --- Racine web : accès autorisé (refusé partout ailleurs dans le projet) ---
+Require all granted
+
+# --- Page par défaut ---
+DirectoryIndex index.php
+
+# --- Interdire la signature du serveur ---
+ServerSignature Off
+
+# --- Interdire l'accès aux fichiers sensibles ---
+<FilesMatch "^\.env|^\.env\.|^composer\.(json|lock)$|^\.git">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(sql|log|md|lock|sh|ini|bak|swp|1|~)$">
+    Require all denied
+</FilesMatch>
+
+# --- Interdire l'affichage du contenu des répertoires ---
+Options -Indexes
+
+# --- Suivre les liens symboliques (utile sous XAMPP) ---
+Options +FollowSymLinks
+
+# --- Encodage par défaut ---
+AddDefaultCharset UTF-8
+
+# --- En-têtes de sécurité globaux ---
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
+
+# --- Compression ---
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE application/xml image/svg+xml
+</IfModule>
+
+# --- Cache statique ---
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+</IfModule>
+
+# --- Interdire la méthode TRACE ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} ^TRACE [NC]
+    RewriteRule .* - [F]
+</IfModule>
+
+# --- Types MIME additionnels ---
+<IfModule mod_mime.c>
+    AddType image/svg+xml .svg
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+# --- Gestion des erreurs (facultatif) ---
+# ErrorDocument 404 /index.php
+# ErrorDocument 500 /index.php
