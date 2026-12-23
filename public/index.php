@@ -51,7 +51,7 @@ $publisher = array_filter([
 
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="assets/images/favicon/favicon.svg" type="image/svg+xml">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
     <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png">
     <link rel="stylesheet" href="<?= e($asset('assets/css/style.css')) ?>">
     <link rel="stylesheet" href="<?= e($asset('assets/motion/motion.css')) ?>">

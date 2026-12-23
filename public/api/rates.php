@@ -25,7 +25,10 @@ runEndpoint('rates', static function (): never {
     if ($method === 'POST') {
         requireCsrfToken();
         requireRateLimit('refresh', 10);
-        set_time_limit(90);
+        // Désactivée chez certains hébergeurs mutualisés
+        if (function_exists('set_time_limit')) {
+            set_time_limit(90);
+        }
 
         $result = $service->refresh(max(60, Config::getInt('RATE_REFRESH_MIN_SECONDS', 3600)), 5);
         $snapshot = $service->latestSnapshot();
