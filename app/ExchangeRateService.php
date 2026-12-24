@@ -389,7 +389,8 @@ final class ExchangeRateService
     }
 
     /**
-     * Télécharge plusieurs URL en parallèle.
+     * Télécharge plusieurs URL en parallèle, ou l'une après l'autre chez les
+     * hébergeurs mutualisés qui désactivent curl_multi_exec.
      *
      * @param array<string, string> $urls
      * @return array<string, ?string> Corps de réponse, ou null si l'appel a échoué
@@ -399,7 +400,8 @@ final class ExchangeRateService
         if ($urls === []) {
             return [];
         }
-        $multi = curl_multi_init();
+        $parallel = function_exists('curl_multi_init') && function_exists('curl_multi_exec');
+        $multi = $parallel ? curl_multi_init() : null;
         $handles = [];
         foreach ($urls as $key => $url) {
             $handle = curl_init($url);
@@ -414,8 +416,20 @@ final class ExchangeRateService
                 CURLOPT_ENCODING => '',
                 CURLOPT_USERAGENT => 'MTB-Currency/1.0',
             ]);
-            curl_multi_add_handle($multi, $handle);
+            if ($multi !== null) {
+                curl_multi_add_handle($multi, $handle);
+            }
             $handles[$key] = $handle;
+        }
+
+        if ($multi === null) {
+            $bodies = [];
+            foreach ($handles as $key => $handle) {
+                $body = curl_exec($handle);
+                $ok = curl_getinfo($handle, CURLINFO_RESPONSE_CODE) === 200;
+                $bodies[$key] = $ok && is_string($body) && $body !== '' ? $body : null;
+            }
+            return $bodies;
         }
 
         do {
